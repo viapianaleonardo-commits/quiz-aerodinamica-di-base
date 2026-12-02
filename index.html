@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quiz Mod. 8" />
+  <title>Part-66 Modulo 8 — Basic Aerodynamics</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2640;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --border: #27344f;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title-box h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+    .title-box p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stats span b {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .stats .ok-txt b { color: var(--ok); }
+    .stats .ko-txt b { color: var(--err); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .mode-pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .question-text {
+      font-size: 1.12rem;
+      line-height: 1.48;
+      font-weight: 600;
+      margin: 0 0 18px;
+      color: var(--text);
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 15px;
+      font-size: 0.98rem;
+      line-height: 1.38;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .opt-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--ok);
+      color: #052e16;
+    }
+    .opt-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-bg);
+    }
+    .opt-btn.wrong .opt-letter {
+      background: var(--err);
+      color: #fff;
+    }
+    .feedback {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 22px;
+    }
+    .feedback.ok { color: var(--ok); }
+    .feedback.ko { color: var(--err); }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      flex: 1;
+      min-width: 135px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary.active-mode {
+      border-color: var(--err);
+      color: #fca5a5;
+    }
+    .footer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 0.8rem;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+    .jump-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .jump-box input {
+      width: 78px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .jump-box button {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-box">
+        <h1>Part-66 · Modulo 8</h1>
+        <p>Basic Aerodynamics · 1075 domande</p>
+      </div>
+      <div class="stats">
+        <span>Mazzo: <b id="rem-count">0</b>/<b id="tot-count">0</b></span>
+        <span class="ok-txt">OK: <b id="ok-count">0</b></span>
+        <span class="ko-txt">KO: <b id="ko-count">0</b></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <span class="badge" id="q-id">Q1</span>
+        <span class="mode-pill" id="mode-text">Pesca casuale senza ripetizioni</span>
+      </div>
+      <p class="question-text" id="q-text">Caricamento...</p>
+      <div class="options" id="options-box"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="btn-mode">Solo errori (<span id="err-count">0</span>)</button>
+        <button class="btn btn-primary" id="btn-next">Prossima →</button>
+      </div>
+    </div>
+
+    <div class="footer-tools">
+      <div class="jump-box">
+        <label for="jump-input">Vai a Q:</label>
+        <input id="jump-input" type="number" min="1" max="1075" placeholder="es. 42" />
+        <button id="btn-jump">Apri</button>
+      </div>
+      <button class="link-btn" id="btn-reset">Azzera punteggi ed errori</button>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    const STORAGE_KEY = "part66_m8_state_v1";
+
+    let state = {
+      ok: 0,
+      ko: 0,
+      wrongIds: [],
+      seenIds: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        state.ok = Number(saved.ok) || 0;
+        state.ko = Number(saved.ko) || 0;
+        state.wrongIds = Array.isArray(saved.wrongIds) ? saved.wrongIds : [];
+        state.seenIds = Array.isArray(saved.seenIds) ? saved.seenIds : [];
+      }
+    } catch (e) {}
+
+    let wrongSet = new Set(state.wrongIds);
+    let seenSet = new Set(state.seenIds);
+    let deck = [];
+    let current = null;
+    let answered = false;
+    let errorsOnly = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        ok: state.ok,
+        ko: state.ko,
+        wrongIds: [...wrongSet],
+        seenIds: [...seenSet]
+      }));
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildDeck() {
+      if (errorsOnly) {
+        deck = shuffle(QUESTIONS.filter(q => wrongSet.has(q.id)));
+      } else {
+        let remaining = QUESTIONS.filter(q => !seenSet.has(q.id));
+        if (remaining.length === 0) {
+          seenSet.clear();
+          saveState();
+          remaining = [...QUESTIONS];
+        }
+        deck = shuffle(remaining);
+      }
+    }
+
+    function updateUIStats() {
+      document.getElementById("tot-count").textContent = QUESTIONS.length;
+      document.getElementById("rem-count").textContent = errorsOnly
+        ? deck.length + (current && !answered ? 1 : 0)
+        : Math.max(0, QUESTIONS.length - seenSet.size);
+      document.getElementById("ok-count").textContent = state.ok;
+      document.getElementById("ko-count").textContent = state.ko;
+      document.getElementById("err-count").textContent = wrongSet.size;
+
+      const btnMode = document.getElementById("btn-mode");
+      const modeText = document.getElementById("mode-text");
+      if (errorsOnly) {
+        btnMode.classList.add("active-mode");
+        modeText.textContent = "Ripasso domande sbagliate";
+      } else {
+        btnMode.classList.remove("active-mode");
+        modeText.textContent = "Pesca casuale senza ripetizioni";
+      }
+    }
+
+    function showQuestion(qObj) {
+      if (!qObj) {
+        if (deck.length === 0) buildDeck();
+        qObj = deck.pop();
+      }
+      current = qObj;
+      answered = false;
+
+      const fb = document.getElementById("feedback");
+      fb.textContent = "";
+      fb.className = "feedback";
+
+      if (!current) {
+        document.getElementById("q-id").textContent = "OK";
+        document.getElementById("q-text").textContent =
+          "Nessuna domanda sbagliata salvata! Premi 'Solo errori' per tornare al mazzo completo.";
+        document.getElementById("options-box").innerHTML = "";
+        updateUIStats();
+        return;
+      }
+
+      document.getElementById("q-id").textContent = current.id;
+      document.getElementById("q-text").textContent = current.q;
+
+      const box = document.getElementById("options-box");
+      box.innerHTML = "";
+
+      ["A", "B", "C"].forEach(letter => {
+        if (!current.opts || !current.opts[letter]) return;
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.dataset.letter = letter;
+        btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${current.opts[letter]}</span>`;
+        btn.addEventListener("click", () => handleAnswer(letter, btn));
+        box.appendChild(btn);
+      });
+
+      updateUIStats();
+    }
+
+    function handleAnswer(chosen, btnEl) {
+      if (answered || !current) return;
+      answered = true;
+
+      const allBtns = document.querySelectorAll(".opt-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const fb = document.getElementById("feedback");
+      seenSet.add(current.id);
+
+      if (chosen === current.ans) {
+        btnEl.classList.add("correct");
+        state.ok++;
+        wrongSet.delete(current.id);
+        fb.textContent = "Corretto!";
+        fb.className = "feedback ok";
+      } else {
+        btnEl.classList.add("wrong");
+        state.ko++;
+        wrongSet.add(current.id);
+        allBtns.forEach(b => {
+          if (b.dataset.letter === current.ans) b.classList.add("correct");
+        });
+        fb.textContent = `Errato — Risposta corretta: ${current.ans}`;
+        fb.className = "feedback ko";
+      }
+
+      saveState();
+      updateUIStats();
+    }
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (deck.length === 0) buildDeck();
+      showQuestion(deck.pop());
+    });
+
+    document.getElementById("btn-mode").addEventListener("click", () => {
+      errorsOnly = !errorsOnly;
+      buildDeck();
+      showQuestion(deck.pop());
+    });
+
+    document.getElementById("btn-jump").addEventListener("click", () => {
+      const val = parseInt(document.getElementById("jump-input").value, 10);
+      if (!val || val < 1 || val > QUESTIONS.length) return;
+      const found = QUESTIONS.find(q => q.num === val);
+      if (found) showQuestion(found);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (!confirm("Vuoi azzerare punteggi, domande viste ed errori salvati?")) return;
+      state = { ok: 0, ko: 0, wrongIds: [], seenIds: [] };
+      wrongSet.clear();
+      seenSet.clear();
+      saveState();
+      errorsOnly = false;
+      buildDeck();
+      showQuestion(deck.pop());
+    });
+
+    buildDeck();
+    showQuestion(deck.pop());
+  </script>
+</body>
+</html>
